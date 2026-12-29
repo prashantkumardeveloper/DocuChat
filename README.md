@@ -8,6 +8,9 @@
   </p>
 
   <p>
+    <a href="https://docuchat-beige-one.vercel.app" target="_blank" rel="noopener noreferrer">
+      <img src="https://img.shields.io/badge/Live_Demo-Visit_DocuChat-4F46E5?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo on Vercel" />
+    </a>
     <img src="https://img.shields.io/badge/Next.js-16_App_Router-black?style=for-the-badge&logo=next.js" alt="Next.js" />
     <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
     <img src="https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
@@ -22,6 +25,7 @@
 ## Table of Contents
 
 - [Project Overview](#project-overview)
+- [Live Demo](#live-demo)
 - [Problem Statement](#problem-statement)
 - [Objectives](#objectives)
 - [Key Features](#key-features)
@@ -34,6 +38,7 @@
 - [Database Schema Overview](#database-schema-overview)
 - [API Documentation](#api-documentation)
 - [AI & RAG Implementation Details](#ai--rag-implementation-details)
+- [Deployment](#deployment)
 - [Vercel Readiness](#vercel-readiness)
 - [Future Enhancements](#future-enhancements)
 - [Developer & Support](#developer--support)
@@ -43,6 +48,16 @@
 ## Project Overview
 
 **DocuChat** is a full-stack, multi-tenant AI SaaS platform built with Next.js App Router that enables users to upload PDF documents and conduct natural-language Q&A grounded strictly in their own files. Unlike generic chatbots, DocuChat extracts per-page text, splits content into overlapping semantic chunks via LangChain, generates high-dimensional vector embeddings via Google Gemini, retrieves relevant passages using cosine similarity / MongoDB Atlas `$vectorSearch`, and streams cited responses referencing exact document titles and page numbers.
+
+---
+
+## Live Demo
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_DocuChat-4F46E5?style=for-the-badge&logo=vercel&logoColor=white)](https://docuchat-beige-one.vercel.app)
+
+- **Production URL**: [https://docuchat-beige-one.vercel.app](https://docuchat-beige-one.vercel.app)
+
+> **Note on Live Production Functionality**: The frontend and public routes are live on Vercel. Full authentication persistence, PDF upload/storage, and live Gemini RAG Q&A require configuring the `MONGODB_URI` (MongoDB Atlas) and `GEMINI_API_KEY` (Google Gemini API) environment variables in the Vercel project settings.
 
 ---
 
@@ -298,6 +313,17 @@ See [`.env.example`](.env.example) for the full template:
    - When `USE_ATLAS_VECTOR_SEARCH=true`, `retrieveRelevantChunks` runs MongoDB Atlas `$vectorSearch` pre-filtered by `userId` and `documentId` (index template provided in [`docs/atlas-vector-index.json`](docs/atlas-vector-index.json)).
    - When Atlas Vector Search is not enabled (e.g., local MongoDB or M0 development), DocuChat executes exact mathematical **cosine similarity** over the user's stored chunk vectors and filters out results below `ragMinSimilarity`.
 5. **Grounded Streaming Generation**: `buildGroundedPrompt` uses LangChain `PromptTemplate` to enforce citation formatting (`[Document Title, p. X]`) and strict anti-hallucination rules before streaming tokens from Gemini via `/api/chat`.
+
+---
+
+## Deployment
+
+DocuChat is deployed on **Vercel** (project: `docuchat`) and connected directly to the **`main`** branch of this GitHub repository (`prashantkumardeveloper/DocuChat`) for automatic production builds and deployments on future pushes.
+
+- **Live Production URL**: [https://docuchat-beige-one.vercel.app](https://docuchat-beige-one.vercel.app)
+- **Production Storage**: Configured for Vercel Blob (`STORAGE_PROVIDER=vercel-blob`)
+- **Vector Search Mode**: Cosine similarity fallback (`USE_ATLAS_VECTOR_SEARCH=false`) until an Atlas Vector Search index is configured
+- **Environment Prerequisites**: Full database persistence, PDF indexing, and AI-powered RAG responses require `MONGODB_URI` (MongoDB Atlas) and `GEMINI_API_KEY` (Google Gemini API) to be configured in Vercel's Production environment variables.
 
 ---
 
